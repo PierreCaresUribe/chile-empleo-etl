@@ -1,21 +1,27 @@
 import os
+from pathlib import Path
 import pandas as pd
 from dotenv import load_dotenv
-from sqlalchemy import create_engine, text
+from sqlalchemy import URL, create_engine, text
 
-URL = "https://datos.gob.cl/dataset/e110cb4a-8e02-45d0-a6f0-3f82357b8c0c/resource/cfcfd102-c181-4259-9d0d-e176c35b50c7/download/1.-pagos-btm-2015-2018.csv"
+BASE_DIR = Path(__file__).resolve().parent
+load_dotenv(BASE_DIR / ".env", override=True)
+
+URL_CSV = "https://datos.gob.cl/dataset/e110cb4a-8e02-45d0-a6f0-3f82357b8c0c/resource/cfcfd102-c181-4259-9d0d-e176c35b50c7/download/1.-pagos-btm-2015-2018.csv"
 
 print("1. Extrayendo y limpiando datos crudos...")
-df = pd.read_csv(URL, sep=",", thousands=".")
+df = pd.read_csv(URL_CSV, sep=",", thousands=".")
 df.columns = ["region", "anio_2015", "anio_2016", "anio_2017", "anio_2018", "total_general"]
 df["region"] = df["region"].replace("0", "Sin región")
 df["region"] = df["region"].str.replace(r"\s+", " ", regex=True).str.strip()
 
-load_dotenv()
-
-url_db = (
-    f"postgresql+psycopg://{os.getenv('DB_USER')}:{os.getenv('DB_PASSWORD')}"
-    f"@{os.getenv('DB_HOST')}:{os.getenv('DB_PORT')}/{os.getenv('DB_NAME')}"
+url_db = URL.create(
+    drivername="postgresql+psycopg",
+    username=os.getenv("DB_USER"),
+    password=os.getenv("DB_PASSWORD"),
+    host=os.getenv("DB_HOST"),
+    port=int(os.getenv("DB_PORT", 5432)),
+    database=os.getenv("DB_NAME"),
 )
 engine = create_engine(url_db)
 
@@ -23,7 +29,7 @@ print("2. Cargando tabla cruda (pagos_btm_raw)...")
 df.to_sql("pagos_btm_raw", engine, if_exists="replace", index=False)
 
 print("3. Construyendo Modelo Estrella (dim_region y fact_pagos_btm)...")
-with open("sql/modelo_estrella.sql", "r", encoding="utf-8") as f:
+with open(BASE_DIR / "sql" / "modelo_estrella.sql", "r", encoding="utf-8") as f:
     sql_script = f.read()
 
 with engine.begin() as conn:

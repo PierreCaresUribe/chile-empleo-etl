@@ -1,0 +1,22 @@
+analysis-paths:
+- analyses
+clean-targets:
+- target
+- dbt_packages
+macro-paths:
+- macros
+model-paths:
+- models
+models:
+  transformacion_btm:
+    marts:
+      +materialized: table
+name: transformacion_btm
+profile: transformacion_btm
+seed-paths:
+- seeds
+snapshot-paths:
+- snapshots
+test-paths:
+- tests
+version: 1.0.0

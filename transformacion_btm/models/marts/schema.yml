@@ -1,0 +1,41 @@
+version: 2
+
+models:
+  - name: dim_region
+    description: "Dimensión de regiones de Chile normalizadas"
+    columns:
+      - name: region_id
+        tests:
+          - unique
+          - not_null
+      - name: region_original
+        tests:
+          - unique
+          - not_null
+      - name: nombre_region
+        tests:
+          - not_null
+
+  - name: fact_pagos_btm
+    description: "Tabla de hechos con montos anuales pagados del Bono al Trabajo de la Mujer"
+    columns:
+      - name: pago_id
+        tests:
+          - unique
+          - not_null
+      - name: region_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_region')
+                field: region_id
+      - name: anio
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [2015, 2016, 2017, 2018]
+      - name: monto_pagado
+        tests:
+          - not_null

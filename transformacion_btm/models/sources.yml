@@ -1,0 +1,8 @@
+version: 2
+
+sources:
+  - name: raw_chile
+    schema: public
+    tables:
+      - name: pagos_btm_raw
+        description: "Tabla cruda cargada desde datos.gob.cl con pagos BTM 2015-2018"

@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# dbt
+transformacion_btm/target/
+transformacion_btm/dbt_packages/
+transformacion_btm/logs/
